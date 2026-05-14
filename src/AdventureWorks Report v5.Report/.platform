@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "AdventureWorks Report v5"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8bac2fbc-8346-4327-a939-982a17259dd0"
+  }
+}

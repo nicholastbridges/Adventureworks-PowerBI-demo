@@ -1,0 +1,91 @@
+table 'Time Intelligence'
+	lineageTag: 5fbb041b-2ee9-4609-81ac-6fb9e14f306a
+
+	calculationGroup
+
+		calculationItem 'Current Measure' = SELECTEDMEASURE()
+
+		calculationItem 'Previous Month' =
+				
+				CALCULATE(
+				    SELECTEDMEASURE(),
+				    DATEADD(
+				        'Calendar Lookup'[Date],
+				        -1,
+				        MONTH
+				    )
+				)
+
+		calculationItem MoM = ```
+				
+				VAR CurrentValue = SELECTEDMEASURE()
+				VAR PreviousValue = 
+				CALCULATE(
+				    SELECTEDMEASURE(),
+				    DATEADD(
+				        'Calendar Lookup'[Date],
+				        -1,
+				        MONTH
+				    )
+				)
+				RETURN
+				CurrentValue - PreviousValue
+				```
+
+		calculationItem 'MoM delta' =
+				
+				VAR CurrentValue = SELECTEDMEASURE()
+				VAR PreviousValue =
+				CALCULATE(
+				    SELECTEDMEASURE(),
+				    DATEADD(
+				        'Calendar Lookup'[Date],
+				        -1,
+				        MONTH
+				    )
+				)
+				VAR DiffValue = CurrentValue - PreviousValue
+				RETURN
+				DIVIDE(
+				    DiffValue,
+				    PreviousValue
+				)
+
+			formatStringDefinition = "##.##%"
+
+		calculationItem QTD =
+				
+				CALCULATE(
+				    SELECTEDMEASURE(),
+				    DATESQTD(
+				        'Calendar Lookup'[Date]
+				    )
+				)
+
+		calculationItem YTD =
+				
+				CALCULATE(
+				    SELECTEDMEASURE(),
+				    DATESYTD(
+				        'Calendar Lookup'[Date]
+				    )
+				)
+
+	column 'Calculation group column'
+		dataType: string
+		lineageTag: aca2744e-bac7-4172-9273-6f0b8185a31b
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ordinal
+		dataType: int64
+		formatString: 0
+		lineageTag: 1c8bdbd4-3386-4e8d-bdc0-93ad2fcfa331
+		summarizeBy: sum
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "54a7c19b3b21cc4d484c",
+  "displayName": "Demo Calculation Groups",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

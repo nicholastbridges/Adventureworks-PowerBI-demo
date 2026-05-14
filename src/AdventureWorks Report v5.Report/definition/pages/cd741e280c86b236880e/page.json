@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "cd741e280c86b236880e",
+  "displayName": "Executive Dashboard",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "daa184e71555518d2bf8",
+      "target": "6f78bd294c95d195a63b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "daa184e71555518d2bf8",
+      "target": "6ec3d7a9f2b5a204851e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "daa184e71555518d2bf8",
+      "target": "f12f11c65600866e25f0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "daa184e71555518d2bf8",
+      "target": "a5c1c9795d9b32744b26",
+      "type": "NoFilter"
+    },
+    {
+      "source": "9e382ccce934fa38b226",
+      "target": "e24bea762464f7d8bbd5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "9e382ccce934fa38b226",
+      "target": "80e54edd520b4f7844c3",
+      "type": "NoFilter"
+    }
+  ]
+}

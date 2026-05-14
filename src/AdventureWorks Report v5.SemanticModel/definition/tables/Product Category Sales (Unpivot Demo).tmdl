@@ -1,0 +1,54 @@
+table 'Product Category Sales (Unpivot Demo)'
+	lineageTag: cc9c4636-11dc-41da-bc24-7ec90d29054f
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d854529a-972e-4212-9d1d-5e7778885864
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Product Category'
+		dataType: string
+		lineageTag: e8e9dd58-fdce-4101-b463-91955d83c727
+		summarizeBy: none
+		sourceColumn: Product Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Attribute
+		dataType: string
+		lineageTag: 75eaccd2-90d7-48d4-a1cd-b09629e84899
+		summarizeBy: none
+		sourceColumn: Attribute
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: int64
+		formatString: 0
+		lineageTag: 6f77ef67-cb10-4609-907a-a5cd76cf8700
+		summarizeBy: sum
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Product Category Sales (Unpivot Demo)' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(BaseFolderPath & "\Product Category Sales (Unpivot Demo).csv"),[Delimiter=",", Columns=5, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Date", type date}, {"Product Category", type text}, {"North Region", Int64.Type}, {"Central Region", Int64.Type}, {"South Region", Int64.Type}}),
+				    #"Unpivoted Only Selected Columns" = Table.Unpivot(#"Changed Type", {"North Region", "Central Region", "South Region"}, "Attribute", "Value")
+				in
+				    #"Unpivoted Only Selected Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

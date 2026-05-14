@@ -1,0 +1,163 @@
+table 'Calendar Lookup'
+	lineageTag: c7b21adb-b52c-41ca-bd8a-e970193d2e7a
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: a342a125-b97f-43e0-ace0-0792ee5e6318
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Day Name'
+		dataType: string
+		lineageTag: ed2f82ed-7215-4157-8906-4975e27b1745
+		summarizeBy: none
+		sourceColumn: Day Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Start of Week'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: fb558bd6-fe72-4cf3-8b6a-88e2495ed2f7
+		summarizeBy: none
+		sourceColumn: Start of Week
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Start of Month'
+		dataType: dateTime
+		formatString: mmmm yyyy
+		lineageTag: 2e7b2986-efc1-4b25-acfc-88d3a57c6eb7
+		summarizeBy: none
+		sourceColumn: Start of Month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column 'Start of Quarter'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: b2c76aea-854d-4d14-825c-c74cc2f73c86
+		summarizeBy: none
+		sourceColumn: Start of Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Month Name'
+		dataType: string
+		lineageTag: aa84d89d-2b9c-4583-a918-265d655e9514
+		summarizeBy: none
+		sourceColumn: Month Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number (Dax)' =
+			SWITCH(
+			    'Calendar Lookup'[Month Name],
+			    "January","1",
+			    "February","2",
+			    "March","3",
+			    "April","4",
+			    "May","5",
+			    "June","6",
+			    "July","7",
+			    "August","8",
+			    "September","9",
+			    "October","10",
+			    "November","11",
+			    "December","12",
+			    "Other")
+		lineageTag: 7860e8fe-498e-44a4-a0f0-2ce54eb04e73
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of Week' = WEEKDAY('Calendar Lookup'[Date],2)
+		formatString: 0
+		lineageTag: e56b2299-5317-4ab5-ac7e-1fa15a084997
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weekend = IF('Calendar Lookup'[Day of Week] IN {6,7}, "Weekend", "Weekday")
+		lineageTag: 7b0f4b31-c6e6-43fc-b427-ca37902707ee
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 70a907bf-d5b2-4543-9a3d-aae115162ae0
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Start of Year'
+		dataType: dateTime
+		formatString: yyyy
+		lineageTag: f58097af-75fe-4aef-b7a9-108c43eb32bb
+		summarizeBy: none
+		sourceColumn: Start of Year
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	hierarchy 'Date Hierarchy'
+		lineageTag: ff4c4dfd-f24d-4aea-883e-a967680c385b
+
+		level 'Start of Year'
+			lineageTag: 7578803d-3098-4b88-a990-cf2530a769b5
+			column: 'Start of Year'
+
+		level 'Start of Month'
+			lineageTag: 97205bd1-c95a-4e5e-b6f9-18621c05a0dd
+			column: 'Start of Month'
+
+		level 'Start of Week'
+			lineageTag: a77144c6-7ebe-4aec-ad9a-8124e115871e
+			column: 'Start of Week'
+
+		level Date
+			lineageTag: 40532f41-66da-442d-a4d0-a0e61ef266a9
+			column: Date
+
+	partition 'Calendar Lookup' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(BaseFolderPath & "\AdventureWorks Calendar Lookup.csv"),[Delimiter=",", Columns=1, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Date", type date}}),
+				    #"Inserted Day Name" = Table.AddColumn(#"Changed Type", "Day Name", each Date.DayOfWeekName([Date]), type text),
+				    #"Inserted Start of Month" = Table.AddColumn(#"Inserted Day Name", "Start of Month", each Date.StartOfMonth([Date]), type date),
+				    #"Inserted Start of Quarter" = Table.AddColumn(#"Inserted Start of Month", "Start of Quarter", each Date.StartOfQuarter([Date]), type date),
+				    #"Inserted Month Name" = Table.AddColumn(#"Inserted Start of Quarter", "Month Name", each Date.MonthName([Date]), type text),
+				    #"Inserted Start of Week" = Table.AddColumn(#"Inserted Month Name", "Start of Week", each Date.StartOfWeek([Date]), type date),
+				    #"Inserted Year" = Table.AddColumn(#"Inserted Start of Week", "Year", each Date.Year([Date]), Int64.Type),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Inserted Year",{"Date", "Day Name", "Year", "Start of Quarter", "Start of Month", "Month Name", "Start of Week"}),
+				    #"Inserted Start of Year" = Table.AddColumn(#"Reordered Columns", "Start of Year", each Date.StartOfYear([Date]), type date)
+				in
+				    #"Inserted Start of Year"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
